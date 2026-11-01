@@ -59,6 +59,10 @@ It lists every server, runs the config scan, and asks Claude for a summary table
 never launches a server. If the menu shows no match, the running server predates the prompt: run `/mcp`,
 reconnect `owasp-mcp-guard`, and try again.
 
+![How the audit prompt works: configs are read and scanned read-only, then Claude summarises; tools that start a server ask you first](docs/audit-flow.png)
+
+Source: [`docs/audit-flow.excalidraw`](docs/audit-flow.excalidraw). Open it at excalidraw.com to edit.
+
 ### Run the server by hand
 
 ```bash
