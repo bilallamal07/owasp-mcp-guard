@@ -150,3 +150,16 @@ async def test_scan_source_tool(tmp_path: Path) -> None:
     assert [f["rule_id"] for f in report["findings"]] == ["SRC-OS-SYSTEM"]
     err, _, text = await call("scan_source", {"path": str(tmp_path / "missing")})
     assert err and "Path not found" in text
+
+
+@pytest.mark.anyio
+async def test_audit_prompt_embeds_both_scans_without_secrets(setup: Path) -> None:
+    async with Client(mcp) as client:
+        prompts = (await client.list_prompts()).prompts
+        assert [(p.name, p.arguments or []) for p in prompts] == [("audit", [])]
+        result = await client.get_prompt("audit")
+    [message] = result.messages
+    text = message.content.text  # type: ignore[union-attr]
+    assert message.role == "user" and "## Inventory" in text and "## Config scan" in text
+    assert '"name":"leaky"' in text and "CFG-SECRET" in text
+    assert FAKE_GITHUB_TOKEN not in text

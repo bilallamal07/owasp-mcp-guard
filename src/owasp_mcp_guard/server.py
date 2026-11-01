@@ -240,5 +240,25 @@ def scan_source(
     return build_report(findings, scanned, errors)
 
 
+AUDIT_INSTRUCTIONS = """Below are a server inventory and an OWASP MCP Top 10 config scan from owasp-mcp-guard.
+Summarise them for me:
+1. A short table: severity, OWASP ID, server, location, one-line fix. High first; group the info findings in one line.
+2. The single most urgent thing to do.
+Secrets are already masked; never try to recover them. Do not start any server: offer scan_server_tools
+(confirm=false preview first) or scan_source as next steps, and let me choose."""
+
+
+@mcp.prompt(
+    name="audit", title="OWASP MCP audit", description="Inventory and config-scan every MCP server, then summarise."
+)
+def audit() -> str:
+    inventory = list_mcp_servers()
+    report = scan_mcp_configs()
+    return (
+        f"{AUDIT_INSTRUCTIONS}\n\n## Inventory\n```json\n{inventory.model_dump_json()}\n```\n\n"
+        f"## Config scan\n```json\n{report.model_dump_json()}\n```"
+    )
+
+
 def main() -> None:
     mcp.run()

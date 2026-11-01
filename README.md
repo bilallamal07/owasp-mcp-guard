@@ -48,8 +48,10 @@ Then ask in plain language, for example:
 
 Inside a session, `/mcp` shows whether the server is connected.
 
-It works from any folder (user scope), but it is **not a slash command**: typing `/owasp-mcp-guard` gives
-"Unknown command". Start `claude` anywhere and ask in plain language, as above.
+It works from any folder (user scope). For a one-shot audit, type `/owasp-mcp-guard` and pick
+**`/owasp-mcp-guard:audit (MCP)`** from the menu: it lists every server, runs the config scan, and asks Claude for
+a summary table plus the most urgent fix. It never launches a server. If the menu shows no match, the running
+server predates the prompt: run `/mcp`, reconnect `owasp-mcp-guard`, and try again.
 
 ### Run the server by hand
 

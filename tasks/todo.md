@@ -70,6 +70,15 @@ Each item got a failing test first (`tests/test_review_fixes.py`), then the fix.
   tool defs hitting every TOOL rule) is identical before/after, except one intended fix: an empty `<!-- -->`
   before a real hidden comment used to hide it (regression test added). 95 passed; ruff, mypy clean.
 
+## `audit` prompt / slash command (2026-11-01)
+- [x] `@mcp.prompt` `audit` (no args) runs `list_mcp_servers` + `scan_mcp_configs` server-side and returns one
+  user message with both JSON results and summary instructions; never launches a server.
+- [x] Test: prompt listed through a real client, message holds both sections, fake token absent. 96 passed; ruff, mypy clean.
+- [x] Real stdio launch (`uv --directory ... run owasp-mcp-guard`): prompt listed, message 13,883 chars, 0 high.
+- Claude Code 2.1.316 shows MCP prompts as `/<server>:<prompt> (MCP)` (internal name `mcp__<server>__<prompt>`),
+  so the menu entry is `/owasp-mcp-guard:audit (MCP)`. Not yet seen in the UI: needs a `/mcp` reconnect first.
+
 ## Open / not done
-- No git commit has been made (not requested). The repo is initialised and the .gitignore covers caches, .env*, .venv.
+- CFG-UNPINNED only checks when the command itself is npx/uvx/...; a wrapper such as `mcp-keychain-env VAR npx pkg`
+  hides an unpinned package.
 - The live scan has not been run on any real third-party server. Pick one and call `scan_server_tools` yourself.
