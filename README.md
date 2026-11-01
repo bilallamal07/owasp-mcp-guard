@@ -48,6 +48,9 @@ Then ask in plain language, for example:
 
 Inside a session, `/mcp` shows whether the server is connected.
 
+It works from any folder (user scope), but it is **not a slash command**: typing `/owasp-mcp-guard` gives
+"Unknown command". Start `claude` anywhere and ask in plain language, as above.
+
 ### Run the server by hand
 
 ```bash
