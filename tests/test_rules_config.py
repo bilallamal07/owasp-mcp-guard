@@ -87,6 +87,22 @@ def test_unpinned_packages() -> None:
     assert rules(pinned) == []
 
 
+def test_unpinned_package_behind_a_wrapper_command() -> None:
+    keychain = str(Path.home() / ".local/bin/mcp-keychain-env")
+    unpinned = [
+        entry("a", command=keychain, args=["PERPLEXITY_API_KEY", "npx", "-y", "server-perplexity-ask"]),
+        entry("b", command="env", args=["FOO=1", "uvx", "mcp-server-fetch"]),
+        entry("c", command="/usr/bin/env", args=["docker", "run", "-i", "ghcr.io/github/github-mcp-server"]),
+    ]
+    pinned = [
+        entry("d", command=keychain, args=["PERPLEXITY_API_KEY", "npx", "-y", "server-perplexity-ask@0.1.3"]),
+        entry("e", command="env", args=["FOO=1", "uvx", "mcp-server-fetch==2025.4.7"]),
+    ]
+    assert rules(unpinned) == ["CFG-UNPINNED"] * 3
+    assert [f.evidence for f in scan_entries(unpinned[:1])] == ["npx server-perplexity-ask"]
+    assert rules(pinned) == []
+
+
 def test_shell_and_broad_fs() -> None:
     assert rules([entry(command="/bin/bash", args=["-c", "npx foo | tee log"])]) == ["CFG-SHELL"]
     fs = entry(command="npx", args=["-y", "@modelcontextprotocol/server-filesystem@1.0.0", "/Users/"])

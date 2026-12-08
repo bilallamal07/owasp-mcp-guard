@@ -172,9 +172,18 @@ def _spec_pinned(runner: str, spec: str) -> bool:
     return bool(EXACT_SEMVER_RE.fullmatch(_version_after(spec, "@")))
 
 
+def _runner_and_args(e: ServerEntry) -> tuple[str, list[str]]:
+    """The package runner and its args, looking past wrapper commands (env, mcp-keychain-env, ...)."""
+    argv = [e.command or "", *e.args]
+    for i, token in enumerate(argv):
+        name = os.path.basename(token)
+        if name in PACKAGE_RUNNERS or name == "docker":
+            return name, argv[i + 1 :]
+    return os.path.basename(argv[0]), e.args
+
+
 def _unpinned_package(e: ServerEntry) -> str | None:
-    runner = os.path.basename(e.command or "")
-    args = e.args
+    runner, args = _runner_and_args(e)
     if runner in PACKAGE_RUNNERS:
         rest = args[1:] if runner == "pipx" and args[:1] == ["run"] else args
         if "--from" in rest and rest.index("--from") + 1 < len(rest):

@@ -78,7 +78,15 @@ Each item got a failing test first (`tests/test_review_fixes.py`), then the fix.
 - Claude Code 2.1.316 shows MCP prompts as `/<server>:<prompt> (MCP)` (internal name `mcp__<server>__<prompt>`),
   so the menu entry is `/owasp-mcp-guard:audit (MCP)`. Not yet seen in the UI: needs a `/mcp` reconnect first.
 
+## Done 2026-12-08
+- [x] CFG-UNPINNED looks past wrapper commands: the first npx/uvx/bunx/pnpx/pipx/docker token anywhere in
+  command + args is the runner. Test first (`test_unpinned_package_behind_a_wrapper_command`), then the fix.
+  Real configs: 7 -> 8 unpinned (`perplexity-ask` behind `mcp-keychain-env` now caught). 97 passed; ruff, format,
+  mypy strict clean.
+- [x] Live scan run on a real third-party server (`memory`) inside Claude Code: approval dialog works, rug-pull
+  detection fired on the 1.0.0 -> 2.2.3 change, pins approved after review.
+
 ## Open / not done
-- CFG-UNPINNED only checks when the command itself is npx/uvx/...; a wrapper such as `mcp-keychain-env VAR npx pkg`
-  hides an unpinned package.
-- The live scan has not been run on any real third-party server. Pick one and call `scan_server_tools` yourself.
+- Known limit: a non-runner server whose args contain a path ending in `/npx` (or `/docker`, ...) would be read as a
+  runner. Unlikely; no real config hits it.
+- `pnpm dlx` / `npm exec` are not recognised as package runners.

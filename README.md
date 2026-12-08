@@ -131,7 +131,7 @@ are shown as the first 4 characters plus the length.
 | CFG-SECRET | MCP01 | A literal secret in env, headers, args or a URL query (`${VAR}` references are fine). |
 | CFG-PERMS | MCP01 | A config file that holds secrets and can be read by group or others. |
 | CFG-PLAIN-HTTP / CFG-NO-VISIBLE-AUTH | MCP07 | A remote `http://` server, or a remote server with no auth header (it may use OAuth, so check it). |
-| CFG-UNPINNED | MCP04 | `npx`/`uvx`/`bunx`/`pipx`/`docker` without an exact version (`pkg@1.2.3`, `pkg==1.2.3`, a tag or `@sha256:`). Ranges, `latest` and `pkg@1` count as unpinned. |
+| CFG-UNPINNED | MCP04 | `npx`/`uvx`/`bunx`/`pipx`/`docker` without an exact version (`pkg@1.2.3`, `pkg==1.2.3`, a tag or `@sha256:`). Ranges, `latest` and `pkg@1` count as unpinned. Also found behind a wrapper command (`env FOO=1 npx ...`, `mcp-keychain-env VAR npx ...`). |
 | CFG-SHELL | MCP05 | A server started through a shell string: `sh -c`, `bash -lc`, `cmd /c`, `powershell -Command`, and similar. |
 | CFG-BROAD-FS | MCP02 | A server given `/`, `~`, `$HOME` or `/Users` as a filesystem root. |
 | CFG-SHADOW | MCP09 | The same server name defined differently in different scopes. |
