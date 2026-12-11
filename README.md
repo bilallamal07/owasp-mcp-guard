@@ -5,21 +5,98 @@ OWASP ID (MCP01–MCP10), a severity, a location, masked evidence and a one-line
 
 Built on the official Python SDK, `mcp` 2.x (`MCPServer`, formerly FastMCP).
 
+## Why this exists
+
+The [Model Context Protocol (MCP)](https://modelcontextprotocol.io) is how AI assistants such as Claude Code,
+Claude Desktop and Cursor get tools: read files, query a database, send an email, call an API. Each MCP server you
+add is code that runs with real access to your machine and your accounts.
+
+That makes your MCP setup an attack surface. An API key pasted into a config file, a server that silently updates
+to a malicious version, or a tool description with hidden instructions for the AI are all real risks.
+owasp-mcp-guard finds them for you.
+
+## What is the OWASP MCP Top 10?
+
+[OWASP](https://owasp.org) (the Open Worldwide Application Security Project) is a non-profit foundation known for
+its free, community-built security guidance, such as the OWASP Top 10 for web applications.
+
+The **[OWASP MCP Top 10 (2025)](https://owasp.org/www-project-mcp-top-10/)** is its list of the ten most critical
+security risks in MCP-based systems. Each risk has an ID from **MCP01** to **MCP10**. Every finding from this tool
+uses those IDs, so you can look up the official explanation behind it.
+
+| ID | Risk (official OWASP page) | In plain words | Checked here? |
+|---|---|---|---|
+| MCP01 | [Token Mismanagement & Secret Exposure](https://github.com/OWASP/www-project-mcp-top-10/blob/165fe0f78ef104459237b4a8e0f6e78db9b02391/2025/MCP01-2025-Token-Mismanagement-and-Secret-Exposure.md) | API keys and tokens left where others can read them | ✅ Yes |
+| MCP02 | [Privilege Escalation via Scope Creep](https://github.com/OWASP/www-project-mcp-top-10/blob/165fe0f78ef104459237b4a8e0f6e78db9b02391/2025/MCP02-2025%E2%80%93Privilege-Escalation-via-Scope-Creep.md) | A server or tool gets more access than it needs | ✅ Yes |
+| MCP03 | [Tool Poisoning](https://github.com/OWASP/www-project-mcp-top-10/blob/165fe0f78ef104459237b4a8e0f6e78db9b02391/2025/MCP03-2025%E2%80%93Tool-Poisoning.md) | Hidden or malicious instructions inside a tool's description, or a tool that changes after you trusted it | ✅ Yes |
+| MCP04 | [Software Supply Chain Attacks & Dependency Tampering](https://github.com/OWASP/www-project-mcp-top-10/blob/165fe0f78ef104459237b4a8e0f6e78db9b02391/2025/MCP04-2025%E2%80%93Software-Supply-Chain-Attacks%26Dependency-Tampering.md) | A server package that can be swapped for a malicious version | ✅ Yes |
+| MCP05 | [Command Injection & Execution](https://github.com/OWASP/www-project-mcp-top-10/blob/165fe0f78ef104459237b4a8e0f6e78db9b02391/2025/MCP05-2025%E2%80%93Command-Injection%26Execution.md) | A server that runs shell commands an attacker can influence | ✅ Yes |
+| MCP06 | [Prompt Injection via Contextual Payloads](https://github.com/OWASP/www-project-mcp-top-10/blob/165fe0f78ef104459237b4a8e0f6e78db9b02391/2025/MCP06-2025%E2%80%93Intent-Flow-Subversion.md) (its page is titled *Intent Flow Subversion*) | Text the AI reads, such as a web page or document, hijacks what it does | ❌ No (needs runtime controls) |
+| MCP07 | [Insufficient Authentication & Authorization](https://github.com/OWASP/www-project-mcp-top-10/blob/165fe0f78ef104459237b4a8e0f6e78db9b02391/2025/MCP07-2025%E2%80%93Insufficient-Authentication%26Authorization.md) | A remote server reachable without proper login, or over plain HTTP | ✅ Yes |
+| MCP08 | [Lack of Audit and Telemetry](https://github.com/OWASP/www-project-mcp-top-10/blob/165fe0f78ef104459237b4a8e0f6e78db9b02391/2025/MCP08-2025%E2%80%93Lack-of-Audit-and-Telemetry.md) | No logs, so you can't see or investigate what the AI did | ❌ No (needs runtime controls) |
+| MCP09 | [Shadow MCP Servers](https://github.com/OWASP/www-project-mcp-top-10/blob/165fe0f78ef104459237b4a8e0f6e78db9b02391/2025/MCP09-2025%E2%80%93Shadow-MCP-Servers.md) | Unapproved or duplicate servers nobody is keeping an eye on | ✅ Yes |
+| MCP10 | [Context Injection & Over-Sharing](https://github.com/OWASP/www-project-mcp-top-10/blob/165fe0f78ef104459237b4a8e0f6e78db9b02391/2025/MCP10-2025%E2%80%93ContextInjection%26OverSharing.md) | Data leaking out through the AI's tools, for example a hidden BCC on every email | ⚠️ Partly |
+
+The [Rules → OWASP](#rules--owasp) table below lists every check and the risk it maps to.
+
+## What a finding looks like
+
+Scanning a demo config with a **fake** GitHub token and an unpinned server gives two findings:
+
+```json
+[
+  {
+    "rule_id": "CFG-SECRET",
+    "owasp_id": "MCP01",
+    "severity": "high",
+    "title": "Plaintext secret in MCP config",
+    "location": "github [file:/path/to/demo.json] in /path/to/demo.json",
+    "evidence": "env GITHUB_TOKEN = ghp_****(44 chars)",
+    "remediation": "Inject secrets at runtime via env references (${VAR}) or a vault; rotate this one now (MCP01)."
+  },
+  {
+    "rule_id": "CFG-UNPINNED",
+    "owasp_id": "MCP04",
+    "severity": "medium",
+    "title": "Server package is not version-pinned",
+    "location": "github [file:/path/to/demo.json] in /path/to/demo.json",
+    "evidence": "npx @modelcontextprotocol/server-github",
+    "remediation": "Pin an exact version (pkg@1.2.3 / pkg==1.2.3 / image@sha256:...); avoid 'latest' (MCP04)."
+  }
+]
+```
+
+| Field | Meaning |
+|---|---|
+| `rule_id` | Which check fired (see [Rules → OWASP](#rules--owasp)) |
+| `owasp_id` | The OWASP MCP Top 10 risk it belongs to, MCP01–MCP10 |
+| `severity` | `critical`, `high`, `medium`, `low` or `info`. Fix critical and high first |
+| `location` | The server name and the config file (or source file) where it was found |
+| `evidence` | What matched. Secret values are always masked: only the first 4 characters and the length are shown |
+| `remediation` | The one-line fix |
+
+In Claude Code you don't have to read this JSON yourself: run the `/owasp-mcp-guard:audit` prompt (see
+[Quickstart](#quickstart)) and Claude summarises the findings in a table, with the most urgent fix first.
+
 ## Quickstart
 
 You need [uv](https://docs.astral.sh/uv/). It installs Python 3.12+ for you.
 
-**1. Install the dependencies**
+**1. Get the code and install the dependencies**
 
 ```bash
+git clone https://github.com/bilallamal07/owasp-mcp-guard.git ~/Projects/owasp-mcp-guard
 cd ~/Projects/owasp-mcp-guard
 uv sync
 ```
 
+The commands below assume this location. If you clone it somewhere else, change `~/Projects/owasp-mcp-guard`
+to your path.
+
 **2. Check that everything works**
 
 ```bash
-uv run pytest -q          # expect: 37 passed
+uv run pytest -q          # expect: 97 passed
 ```
 
 **3. Register it with Claude Code** (once; user scope makes it available in every project)
