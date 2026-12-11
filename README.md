@@ -169,3 +169,7 @@ uv run ruff check . && uv run ruff format --check . && uv run mypy src tests
 
 Source material: the OWASP MCP Top 10 2025 roadmap pages and recommended controls
 (Client-Side Tool Risk Gating, MCPS).
+
+## License
+
+MIT. See [LICENSE](LICENSE).

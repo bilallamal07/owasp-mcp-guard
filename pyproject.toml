@@ -3,6 +3,7 @@ name = "owasp-mcp-guard"
 version = "0.1.0"
 description = "MCP server that scans MCP configs, tool definitions and server source against the OWASP MCP Top 10 (2025)"
 readme = "README.md"
+license = "MIT"
 authors = [
     { name = "bilallamal07", email = "134214034+bilallamal07@users.noreply.github.com" }
 ]
