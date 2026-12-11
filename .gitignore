@@ -19,3 +19,6 @@ wheels/
 .DS_Store
 .idea/
 .vscode/
+
+# Local build log
+tasks/
